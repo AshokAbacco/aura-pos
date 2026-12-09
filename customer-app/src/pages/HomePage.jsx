@@ -1,4 +1,4 @@
-/** Explore salons: search, salon type, city, sort by distance from the customer's location. */
+/** Home: wine hero, search, quick links, salon types, salons sorted by distance, products near you. */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -9,22 +9,46 @@ import {
   LuMapPin,
   LuLoaderCircle,
   LuArrowRight,
+  LuCalendarDays,
+  LuPackage,
+  LuScissors,
+  LuFlower2,
+  LuUser,
+  LuLeaf,
+  LuSparkles,
 } from "react-icons/lu";
 import { useApi } from "../lib/useApi.js";
 import { useAuth } from "../lib/auth.jsx";
 import { useCart } from "../lib/cart.jsx";
 import { useLocation2, nearest, formatKm } from "../lib/location.jsx";
 import { CATEGORIES } from "../lib/constants.js";
-import { rupees } from "../lib/format.js";
+import { initials, rupees } from "../lib/format.js";
 import { SalonCard } from "../components/SalonCard.jsx";
 import { ProductCard } from "../components/ProductCard.jsx";
 import { Empty, ErrorBox, Page, cx } from "../components/ui.jsx";
-import logo from "../assets/logo-full.png";
+import logoMark from "../assets/logo-mark.png";
+import heroWide from "../assets/hero-wide.png";
+import heroTall from "../assets/hero-tall.png";
 
 const greeting = () => {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 };
+
+const TYPE_ICONS = {
+  "": LuSparkles,
+  UNISEX_SALON: LuScissors,
+  WOMENS_PARLOUR: LuFlower2,
+  MENS_SALON: LuUser,
+  SPA: LuLeaf,
+  SPA_SALON: LuSparkles,
+};
+const QUICK = [
+  { to: "#salons", label: "Salon", icon: LuStore, active: true },
+  { to: "/shop", label: "Shop", icon: LuShoppingBag },
+  { to: "/bookings", label: "Bookings", icon: LuCalendarDays },
+  { to: "/orders", label: "Orders", icon: LuPackage },
+];
 
 /** "Use my location" button with its states (shared with the Shop page). */
 export function LocationButton({ compact }) {
@@ -43,7 +67,7 @@ export function LocationButton({ compact }) {
           "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition",
           loc.pos
             ? "bg-white text-mauve ring-mauve/40"
-            : "bg-mauve text-white ring-mauve hover:bg-mauve-deep",
+            : "bg-gradient-to-b from-mauve to-mauve-deep text-white shadow-wine ring-mauve",
         )}
       >
         {loc.status === "locating" ? (
@@ -131,102 +155,185 @@ export default function HomePage() {
     return rows.slice(0, 8);
   }, [products.data, loc.pos]);
 
+  const first = account?.name?.split(" ")[0];
+
   return (
     <div className="with-tabbar min-h-screen">
-      <section className="safe-top bg-gradient-to-br from-petal via-cream to-[#f3e1dc]">
-        <Page className="pb-6 pt-5 md:pb-12 md:pt-14">
+      {/* Hero */}
+      <section className="bg-wine safe-top relative overflow-hidden text-white">
+        <picture>
+          <source media="(min-width: 768px)" srcSet={heroWide} />
+          <img
+            src={heroTall}
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[75%_top] md:object-right"
+          />
+        </picture>
+        <Page className="relative flex min-h-[21rem] flex-col pb-16 pt-4 md:min-h-[27rem] md:pb-24 md:pt-14">
           <div className="flex items-center justify-between md:hidden">
-            <img src={logo} alt="Salora Glam" className="h-8 w-auto" />
-            {!account && (
+            <span className="flex items-center gap-2">
+              <img src={logoMark} alt="" className="h-10 w-10 object-contain" />
+              <span className="leading-none">
+                <span className="block font-display text-lg font-semibold tracking-wide">
+                  SALORA GLAM
+                </span>
+                <span className="mt-0.5 block text-[10px] tracking-[0.25em] text-white/80">
+                  SALON &amp; SPA
+                </span>
+              </span>
+            </span>
+            {account ? (
+              <Link
+                to="/profile"
+                aria-label="Profile"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-sm font-bold text-mauve"
+              >
+                {initials(account.name)}
+              </Link>
+            ) : (
               <Link
                 to="/login"
-                className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-mauve ring-1 ring-blush"
+                className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-mauve"
               >
                 Sign in
               </Link>
             )}
           </div>
-          <div className="mt-5 max-w-2xl md:mt-0">
-            <p className="hidden text-sm font-semibold uppercase tracking-[0.2em] text-mauve md:block">
-              {account?.name
-                ? `${greeting()}, ${account.name.split(" ")[0]}`
-                : "Salons & spas near you"}
-            </p>
-            <h1 className="font-display text-[1.75rem] font-semibold leading-tight md:mt-2 md:text-5xl">
-              <span className="md:hidden">
-                {account?.name
-                  ? `${greeting()}, ${account.name.split(" ")[0]}`
-                  : "Find your salon"}
-              </span>
-              <span className="hidden md:inline">
-                Book your next glow-up, pick up your favourites.
-              </span>
+          <div className="mt-auto max-w-[62%] pt-8 md:max-w-xl md:pt-0">
+            {first && (
+              <p className="mb-1 text-sm font-medium text-white/85 md:text-base">
+                {greeting()}, {first}
+              </p>
+            )}
+            <h1 className="font-display text-[2.1rem] font-medium italic leading-[1.05] md:text-6xl">
+              Beauty
+              <br />
+              Care &amp;
+              <br />
+              Wellness
             </h1>
-            <p className="mt-1 text-sm text-stone-600 md:mt-3 md:text-lg">
+            <p className="mt-2 text-sm text-white/90 md:mt-4 md:text-lg">
+              Salon · Spa · Hair · Skin
+            </p>
+            <p className="mt-2 hidden max-w-md text-white/80 md:block">
               See real prices, book a free time, order products and collect them
               at the shop.
             </p>
           </div>
-          <div className="mt-4 flex max-w-3xl flex-col gap-3 md:mt-8">
-            <label className="relative block">
-              <span className="sr-only">Search salons</span>
-              <LuSearch
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-400"
-                aria-hidden
-              />
-              <input
-                type="search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Salon, service or area"
-                className="w-full rounded-2xl border border-blush bg-white py-3.5 pl-11 pr-10 shadow-sm outline-none focus:border-mauve focus:ring-2 focus:ring-mauve/20 md:py-4 md:text-lg"
-              />
-              {q && (
-                <button
-                  aria-label="Clear search"
-                  onClick={() => setQ("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 hover:bg-petal"
-                >
-                  <LuX />
-                </button>
-              )}
-            </label>
-            <LocationButton />
-          </div>
         </Page>
       </section>
 
-      <div className="no-scrollbar sticky top-0 z-20 overflow-x-auto bg-cream/95 py-2 backdrop-blur md:top-16">
-        <div
-          className="mx-auto flex w-max gap-2 px-4 md:w-full md:max-w-6xl md:flex-wrap md:px-6"
-          role="radiogroup"
-          aria-label="Salon type"
-        >
-          {CATEGORIES.map((c) => (
+      {/* Search overlaps the hero */}
+      <Page className="relative z-10 -mt-7">
+        <label className="relative block max-w-3xl">
+          <span className="sr-only">Search salons</span>
+          <LuSearch
+            className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-stone-400"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search salon, service or area"
+            className="shadow-soft w-full rounded-full border border-blush bg-white py-4 pl-12 pr-12 outline-none focus:border-mauve focus:ring-2 focus:ring-mauve/20 md:text-lg"
+          />
+          {q && (
             <button
-              key={c.value}
-              role="radio"
-              aria-checked={category === c.value}
-              onClick={() => set("type", c.value)}
-              className={cx(
-                "whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ring-1 transition",
-                category === c.value
-                  ? "bg-mauve text-white ring-mauve"
-                  : "bg-white text-stone-700 ring-blush hover:bg-petal",
-              )}
+              aria-label="Clear search"
+              onClick={() => setQ("")}
+              className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 hover:bg-petal"
             >
-              {c.label}
+              <LuX />
             </button>
-          ))}
-        </div>
-      </div>
+          )}
+        </label>
 
-      <Page className="pt-3">
-        <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
+        {/* Quick links */}
+        <nav
+          aria-label="Quick links"
+          className="shadow-soft mt-4 grid grid-cols-4 gap-2 rounded-[1.75rem] bg-white/80 p-2.5 ring-1 ring-blush md:max-w-3xl"
+        >
+          {QUICK.map(({ to, label, icon: Icon, active }) => {
+            const cls = cx(
+              "flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-xs font-semibold transition",
+              active
+                ? "bg-gradient-to-b from-mauve to-mauve-deep text-white shadow-wine"
+                : "bg-white text-ink ring-1 ring-blush hover:bg-petal",
+            );
+            return to.startsWith("#") ? (
+              <a key={to} href={to} className={cls}>
+                <Icon size={24} aria-hidden />
+                {label}
+              </a>
+            ) : (
+              <Link key={to} to={to} className={cls}>
+                <Icon size={24} aria-hidden />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="mt-4">
+          <LocationButton />
+        </div>
+
+        {/* Salon types */}
+        <section className="mt-7" id="salons">
+          <h2 className="mb-3 font-display text-2xl font-semibold">
+            Explore salons
+          </h2>
+          <div className="no-scrollbar -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+            <div
+              className="flex w-max gap-3 md:w-auto md:flex-wrap"
+              role="radiogroup"
+              aria-label="Salon type"
+            >
+              {CATEGORIES.map((c) => {
+                const Icon = TYPE_ICONS[c.value] ?? LuSparkles;
+                const on = category === c.value;
+                return (
+                  <button
+                    key={c.value}
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => set("type", c.value)}
+                    className="flex w-[4.75rem] flex-col items-center gap-1.5 text-center"
+                  >
+                    <span
+                      className={cx(
+                        "flex h-14 w-14 items-center justify-center rounded-2xl ring-1 transition",
+                        on
+                          ? "bg-gradient-to-b from-mauve to-mauve-deep text-white shadow-wine ring-mauve"
+                          : "bg-white text-mauve ring-blush",
+                      )}
+                    >
+                      <Icon size={24} aria-hidden />
+                    </span>
+                    <span
+                      className={cx(
+                        "text-xs font-semibold leading-tight",
+                        on ? "text-mauve" : "text-stone-700",
+                      )}
+                    >
+                      {c.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Salons */}
+        <div className="mb-3 mt-6 flex flex-wrap items-center gap-3 text-sm">
+          <h2 className="font-display text-2xl font-semibold">
+            {sort === "near" && loc.pos ? "Top salons near you" : "Salons"}
+          </h2>
           {salons.data && (
-            <p className="font-medium text-stone-500">
-              {salons.data.length} salon{salons.data.length === 1 ? "" : "s"}
-            </p>
+            <p className="font-medium text-stone-500">{salons.data.length}</p>
           )}
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {cities.length > 1 && (
@@ -234,7 +341,7 @@ export default function HomePage() {
                 aria-label="City"
                 value={city}
                 onChange={(e) => set("city", e.target.value)}
-                className="rounded-xl border border-blush bg-white px-3 py-1.5 text-sm"
+                className="rounded-full border border-blush bg-white px-3 py-1.5 text-sm"
               >
                 <option value="">All cities</option>
                 {cities.map((c) => (
@@ -246,7 +353,7 @@ export default function HomePage() {
               aria-label="Sort"
               value={sort}
               onChange={(e) => set("sort", e.target.value)}
-              className="rounded-xl border border-blush bg-white px-3 py-1.5 text-sm"
+              className="rounded-full border border-blush bg-white px-3 py-1.5 text-sm"
             >
               <option value="near" disabled={!loc.pos}>
                 Nearest first{loc.pos ? "" : " (use location)"}
@@ -260,13 +367,13 @@ export default function HomePage() {
         )}
         {salons.loading ? (
           <div
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"
             aria-busy="true"
           >
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="h-72 animate-pulse rounded-3xl bg-white/70"
+                className="h-32 animate-pulse rounded-3xl bg-white/70 md:h-72"
               />
             ))}
           </div>
@@ -293,7 +400,7 @@ export default function HomePage() {
               : "Salons will appear here as they join Salora Glam."}
           </Empty>
         ) : (
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
             {list.map(({ s, km }) => (
               <li key={s.slug}>
                 <SalonCard s={s} km={km} />
@@ -302,6 +409,7 @@ export default function HomePage() {
           </ul>
         )}
 
+        {/* Products */}
         {nearbyProducts.length > 0 && (
           <section className="mt-12">
             <div className="mb-3 flex items-end justify-between gap-3">
@@ -317,7 +425,7 @@ export default function HomePage() {
                 to="/shop"
                 className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-mauve"
               >
-                See all <LuArrowRight aria-hidden />
+                View all <LuArrowRight aria-hidden />
               </Link>
             </div>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -339,8 +447,8 @@ export default function HomePage() {
       {count > 0 && (
         <Link
           to="/cart"
-          className="animate-rise fixed inset-x-4 z-20 mx-auto flex max-w-xl items-center justify-between rounded-2xl bg-ink px-5 py-3.5 text-white shadow-xl md:hidden"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + 5rem)" }}
+          className="animate-rise shadow-wine fixed inset-x-4 z-20 mx-auto flex max-w-xl items-center justify-between rounded-2xl bg-gradient-to-b from-mauve to-mauve-deep px-5 py-3.5 text-white md:hidden"
+          style={{ bottom: "calc(env(safe-area-inset-bottom) + 5.75rem)" }}
         >
           <span className="flex items-center gap-2 font-semibold">
             <LuShoppingBag aria-hidden />

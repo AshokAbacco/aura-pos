@@ -4,6 +4,7 @@ import {
   LuCalendarCheck,
   LuShoppingBag,
   LuNavigation,
+  LuArrowRight,
 } from "react-icons/lu";
 import { categoryLabel } from "../lib/constants.js";
 import { initials, rupees } from "../lib/format.js";
@@ -35,15 +36,19 @@ export function SalonAvatar({ name, size = "md" }) {
   );
 }
 
-/** Salon card: cover photo (or brand colours), type, area, distance, what can be done in the app. */
+/**
+ * Salon card. Phones: compact row (photo left, details right). Tablets/computers: tall card with a wide photo on top.
+ * Shows cover photo (or brand colours), type, area, distance, and what can be done in the app.
+ */
 export function SalonCard({ s, km }) {
+  const cat = categoryLabel(s.category);
   return (
     <Link
       to={`/s/${s.slug}`}
-      className="animate-rise group flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-blush transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-mauve/30"
+      className="animate-rise shadow-soft group flex h-full flex-row gap-3 overflow-hidden rounded-3xl bg-white p-2.5 ring-1 ring-blush transition hover:-translate-y-0.5 hover:ring-mauve/30 md:flex-col md:gap-0 md:p-0"
     >
       <div
-        className={`relative aspect-[16/9] overflow-hidden bg-gradient-to-br ${salonHue(
+        className={`relative aspect-square w-28 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br sm:w-32 md:aspect-[16/9] md:w-full md:rounded-none ${salonHue(
           s.name,
         )}`}
       >
@@ -57,24 +62,28 @@ export function SalonCard({ s, km }) {
         ) : (
           <span
             aria-hidden
-            className="absolute inset-0 flex items-center justify-center font-display text-5xl font-semibold text-white/90"
+            className="absolute inset-0 flex items-center justify-center font-display text-4xl font-semibold text-white/90 md:text-5xl"
           >
             {initials(s.name)}
           </span>
         )}
         {km != null && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-ink shadow">
-            <LuNavigation size={11} aria-hidden />
+          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-ink shadow md:left-3 md:top-3 md:px-2.5 md:py-1 md:text-xs">
+            <LuNavigation size={10} aria-hidden />
             {formatKm(km)}
           </span>
         )}
-        {categoryLabel(s.category) && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-ink/75 px-2.5 py-1 text-xs font-semibold text-white">
-            {categoryLabel(s.category)}
+        {cat && (
+          <span className="absolute bottom-3 left-3 hidden rounded-full bg-ink/75 px-2.5 py-1 text-xs font-semibold text-white md:block">
+            {cat}
           </span>
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col p-4">
+
+      <div className="flex min-w-0 flex-1 flex-col py-0.5 pr-1 md:p-4">
+        {cat && (
+          <p className="text-[11px] font-bold text-mauve md:hidden">{cat}</p>
+        )}
         <p className="font-display text-lg font-semibold leading-tight">
           {s.name}
         </p>
@@ -83,14 +92,14 @@ export function SalonCard({ s, km }) {
             {s.tagline}
           </p>
         )}
-        <p className="mt-1.5 flex min-w-0 items-center gap-1 text-xs text-stone-600">
-          <LuMapPin size={12} className="shrink-0" aria-hidden />
+        <p className="mt-1 flex min-w-0 items-center gap-1 text-xs text-stone-600">
+          <LuMapPin size={12} className="shrink-0 text-mauve" aria-hidden />
           <span className="min-w-0 truncate">
             {s.cities.length ? s.cities.join(", ") : s.area ?? "See salon page"}
             {s.branchCount > 1 ? ` · ${s.branchCount} branches` : ""}
           </span>
         </p>
-        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
+        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2.5">
           {s.onlineBooking && s.serviceCount > 0 && (
             <Badge tone="green">
               <LuCalendarCheck size={11} aria-hidden />
@@ -100,7 +109,7 @@ export function SalonCard({ s, km }) {
           {s.onlineOrders && s.productCount > 0 && (
             <Badge tone="blue">
               <LuShoppingBag size={11} aria-hidden />
-              Shop & pick up
+              Pick up
             </Badge>
           )}
           {s.startingFrom && (
@@ -110,6 +119,12 @@ export function SalonCard({ s, km }) {
           )}
         </div>
       </div>
+      <span
+        aria-hidden
+        className="shadow-wine mb-1 mr-1 mt-auto hidden h-9 w-9 shrink-0 items-center justify-center self-end rounded-full bg-mauve text-white sm:flex md:hidden"
+      >
+        <LuArrowRight size={16} />
+      </span>
     </Link>
   );
 }

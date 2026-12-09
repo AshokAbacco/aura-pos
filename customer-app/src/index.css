@@ -13,6 +13,10 @@
   /* wine: buttons, accents */
   --color-mauve-deep: #5a1a30;
   /* pressed / dark panels */
+  --color-rosewine: #a32a55;
+  /* brighter wine used in gradients */
+  --color-gold: #c9a24b;
+  /* gold accents and thin lines */
   --color-ink: #1f1a1d;
   /* text */
 }
@@ -30,11 +34,35 @@ body {
 }
 
 body {
-  @apply bg-cream text-ink font-sans antialiased;
+  @apply text-ink font-sans antialiased;
+  background: linear-gradient(180deg, #fbf5f2 0%, #f8ebe8 100%) fixed;
 }
 
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Brand surfaces (new look) ---------- */
+
+/* Deep wine gradient used behind hero headers. */
+.bg-wine {
+  background-image: radial-gradient(120% 90% at 85% 0%, #a32a55 0%, rgba(163, 42, 85, 0) 60%),
+    linear-gradient(135deg, #5a1a30 0%, #7b2843 55%, #8f2f55 100%);
+}
+
+/* Soft shadows: cards float slightly, wine shadow for primary buttons / active pills. */
+.shadow-soft {
+  box-shadow: 0 6px 24px -10px rgba(90, 26, 48, 0.25), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+.shadow-wine {
+  box-shadow: 0 8px 20px -8px rgba(123, 40, 67, 0.55);
+}
+
+/* Thin gold line under titles / between sections. */
+.gold-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
 }
 
 /* iPhone notch / home indicator and Android cut-outs (viewport-fit=cover in index.html). */
@@ -50,9 +78,9 @@ body {
   bottom: env(safe-area-inset-bottom);
 }
 
-/* Space for the tab bar (and the sticky action bar above it). */
+/* Space for the floating tab bar (and the sticky action bar above it). */
 .with-tabbar {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
 }
 
 .with-tabbar-action {
